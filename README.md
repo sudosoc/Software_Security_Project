@@ -74,7 +74,9 @@ secureshop/
   templates/, static/
 ```
 
-## Team workflow (suggested)
+## Team workflow
+Full step-by-step guide (branches, commits, pull requests, Red/Blue folders): see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Summary:
 1. Leader creates the repo and pushes this baseline to `main`, then tags it: `git tag baseline-v1`.
 2. Red Team: attack the baseline, write findings (what was tried, request used, result, severity).
    Keep exploit scripts and reports in `red-team/` (own commits).
