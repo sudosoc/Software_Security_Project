@@ -1,0 +1,20 @@
+# Runs the FROZEN baseline (tag baseline-v1) next to, or instead of, the hardened app.
+#   docker compose -f docker-compose.baseline.yml up --build      -> http://127.0.0.1:5001
+# The image is built straight from the tag on GitHub, so it never changes
+# whatever you have checked out locally.
+name: secureshop-baseline
+
+services:
+  web:
+    build:
+      context: https://github.com/sudosoc/Software_Security_Project.git#baseline-v1
+    container_name: secureshop-baseline
+    ports:
+      # Localhost only: the baseline is deliberately weak, do not expose it.
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - baseline-data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  baseline-data:

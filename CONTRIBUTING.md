@@ -43,17 +43,16 @@ Log in with the test accounts from the README. To reset the database: `docker co
    ```
 
 ## Red Team: report a finding
-1. Attack the **baseline** (tag `baseline-v1`), not `main`. To run it next to the hardened version:
+1. Attack the **baseline** (tag `baseline-v1`), not `main`. It runs on its own port, next to the hardened version:
    ```powershell
-   git worktree add ..\secureshop-baseline baseline-v1
-   cd ..\secureshop-baseline
-   $env:COMPOSE_PROJECT_NAME = "secureshop_baseline"
-   docker compose up --build        # change the port in docker-compose.yml to 5001 first
+   docker compose -f docker-compose.baseline.yml up --build     # http://127.0.0.1:5001
    ```
-2. Write the finding in `red-team/findings/<NN>-<short-name>.md`: what you tried, the request used, the result, the severity.
-   Attach screenshots/evidence in `red-team/evidence/`.
+2. Copy `red-team/findings/_TEMPLATE.md` to `red-team/findings/<NN>-<short-name>.md` and fill it in:
+   what you tried, the request used, the result, the severity. Put screenshots in `red-team/evidence/`.
 3. Branch `red/<yourname>-<finding>`, commit, push, open a PR to `main` (same steps as above).
 4. When Blue merges a fix, re-test it and add the result under `red-team/retest/`.
+
+The full Red guide is in [red-team/README.md](red-team/README.md); the Blue guide is in [blue-team/README.md](blue-team/README.md).
 
 ## Rules
 - Never force-push (`git push --force`) and never rewrite history on shared branches.
