@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Admin panel</h1>
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+  {% for name, n in stats.items() %}
+  <div class="col"><div class="card text-center"><div class="card-body">
+    <div class="fs-3">{{ n }}</div><div class="text-muted text-capitalize">{{ name }}</div>
+  </div></div></div>
+  {% endfor %}
+</div>
+<div class="list-group">
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin.users') }}">Manage users</a>
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin.products') }}">Manage products</a>
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin.coupons') }}">Manage coupons</a>
+</div>
+{% endblock %}

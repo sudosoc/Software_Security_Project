@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Verification{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3 mb-3">Two-step verification</h1>
+<p>We sent a security code to your email. Read it in your <a href="{{ url_for('auth.outbox') }}" target="_blank" rel="noopener">mailbox</a>.</p>
+<form method="post" action="{{ url_for('auth.login2') }}">
+  <div class="mb-3">
+    <label class="form-label" for="mfa-code">Security code</label>
+    <input class="form-control mono" id="mfa-code" name="mfa-code" inputmode="numeric" required autocomplete="one-time-code">
+  </div>
+  <button class="btn btn-primary w-100">Verify</button>
+</form>
+</div></div>
+{% endblock %}

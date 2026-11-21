@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Your cart</h1>
+{% if not lines %}
+  <p class="text-muted">Your cart is empty. <a href="{{ url_for('shop.index') }}">Browse products</a>.</p>
+{% else %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Product</th><th class="text-end">Price</th><th style="width:140px">Qty</th><th class="text-end">Total</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lines %}
+  <tr>
+    <td>{{ l.name }}</td>
+    <td class="text-end">{{ money(l.unit_price) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('shop.cart_update') }}" class="d-flex gap-1">
+        <input type="hidden" name="productId" value="{{ l.product_id }}">
+        <input class="form-control form-control-sm" type="number" name="quantity" value="{{ l.qty }}" aria-label="Quantity for {{ l.name }}">
+        <button class="btn btn-sm btn-outline-secondary">Set</button>
+      </form>
+    </td>
+    <td class="text-end">{{ money(l.line_total) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('shop.cart_remove') }}">
+        <input type="hidden" name="productId" value="{{ l.product_id }}">
+        <button class="btn btn-sm btn-outline-danger">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <form method="post" action="{{ url_for('shop.apply_coupon') }}" class="input-group mb-2">
+      <input class="form-control" name="code" placeholder="Coupon code" aria-label="Coupon code">
+      <button class="btn btn-outline-primary">Apply</button>
+    </form>
+    {% if t.applied %}
+      <p class="small mb-1">Applied: <span class="mono">{{ t.applied|join(', ') }}</span></p>
+      <form method="post" action="{{ url_for('shop.clear_coupons') }}"><button class="btn btn-link btn-sm p-0">Remove coupons</button></form>
+    {% endif %}
+  </div>
+  <div class="col-md-6">
+    <table class="table table-sm">
+      <tr><td>Subtotal</td><td class="text-end">{{ money(t.subtotal) }}</td></tr>
+      <tr><td>Discount ({{ t.pct }}%)</td><td class="text-end">-{{ money(t.discount) }}</td></tr>
+      <tr class="fw-bold"><td>Total</td><td class="text-end">{{ money(t.total) }}</td></tr>
+    </table>
+    <a class="btn btn-success w-100" href="{{ url_for('shop.checkout') }}">Proceed to checkout</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

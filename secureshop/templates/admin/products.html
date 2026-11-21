@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Products (admin){% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Products</h1>
+<form method="post" action="{{ url_for('admin.products') }}" class="row g-2 mb-4">
+  <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" aria-label="Name" required></div>
+  <div class="col-md-3"><input class="form-control" name="description" placeholder="Description" aria-label="Description"></div>
+  <div class="col-md-2"><input class="form-control" name="category" placeholder="Category" aria-label="Category"></div>
+  <div class="col-md-2"><input class="form-control" type="number" name="price_cents" placeholder="Price (cents)" aria-label="Price in cents" required></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Add product</button></div>
+</form>
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>ID</th><th>Name</th><th>Category</th><th class="text-end">Price</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.category }}</td>
+    <td class="text-end">{{ money(p.price) }}</td>
+    <td>{{ 'active' if p.active else 'hidden' }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin.toggle_product', product_id=p.id) }}">
+        <button class="btn btn-sm btn-outline-secondary">{{ 'Hide' if p.active else 'Show' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

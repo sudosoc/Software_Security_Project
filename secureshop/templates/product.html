@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('shop.index') }}">&larr; All products</a>
+<h1 class="h3 mt-2">{{ p.name }}</h1>
+<p class="text-muted">{{ p.description }}</p>
+<p class="fs-4">{{ money(p.price) }}</p>
+{% if current_user %}
+<form method="post" action="{{ url_for('shop.cart_add') }}" class="row g-2 align-items-end" style="max-width:420px">
+  <input type="hidden" name="productId" value="{{ p.id }}">
+  <input type="hidden" name="price" value="{{ p.price }}">
+  <div class="col-4">
+    <label class="form-label" for="quantity">Qty</label>
+    <input class="form-control" id="quantity" type="number" name="quantity" value="1" min="1">
+  </div>
+  <div class="col-8"><button class="btn btn-primary w-100">Add to cart</button></div>
+</form>
+{% else %}
+<a class="btn btn-primary" href="{{ url_for('auth.login') }}">Log in to buy</a>
+{% endif %}
+{% endblock %}

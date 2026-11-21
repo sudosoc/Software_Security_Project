@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Mailbox{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Mailbox</h1>
+<p class="text-muted small">Simulated email provider for the course environment. Enter the address you own to read its mail.</p>
+<form method="get" action="{{ url_for('auth.outbox') }}" class="input-group mb-4">
+  <input class="form-control" type="text" name="to" value="{{ to }}" placeholder="you@example.com" aria-label="Mailbox address">
+  <button class="btn btn-primary">Open mailbox</button>
+</form>
+{% if to and not emails %}<p class="text-muted">No messages for this address.</p>{% endif %}
+{% for m in emails %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between"><strong>{{ m.subject }}</strong><span class="text-muted small">{{ m.created_at }}</span></div>
+  <div class="card-body"><pre class="email">{{ m.body }}</pre></div>
+</div>
+{% endfor %}
+{% endblock %}

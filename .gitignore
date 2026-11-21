@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+.env
+# Leader-only notes (lists the intentional weaknesses): never push to the shared repo.
+LEADER_NOTES.md

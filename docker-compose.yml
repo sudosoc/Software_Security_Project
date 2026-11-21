@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    container_name: secureshop
+    ports:
+      # Bound to localhost only: the baseline is deliberately weak, do not expose it.
+      - "127.0.0.1:5000:5000"
+    volumes:
+      # Your code edits show up in the running container (auto-reload).
+      - ./secureshop:/app/secureshop
+      - ./run.py:/app/run.py
+      # Database + seed data persist between restarts.
+      - shop-data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  shop-data:

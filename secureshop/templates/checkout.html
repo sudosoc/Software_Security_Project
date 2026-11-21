@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Checkout</h1>
+<ul class="list-group mb-3">
+  {% for l in lines %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>{{ l.qty }} × {{ l.name }}</span><span>{{ money(l.line_total) }}</span>
+  </li>
+  {% endfor %}
+  <li class="list-group-item d-flex justify-content-between"><span>Discount ({{ t.pct }}%)</span><span>-{{ money(t.discount) }}</span></li>
+  <li class="list-group-item d-flex justify-content-between fw-bold"><span>Total to pay</span><span>{{ money(t.total) }}</span></li>
+</ul>
+<p>You will pay with your store credit (<strong>{{ money(current_user.credit) }}</strong> available).</p>
+<form method="post" action="{{ url_for('shop.checkout') }}">
+  <button class="btn btn-success">Place order</button>
+  <a class="btn btn-link" href="{{ url_for('shop.cart') }}">Back to cart</a>
+</form>
+{% endblock %}
