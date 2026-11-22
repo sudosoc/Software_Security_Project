@@ -43,12 +43,27 @@ The database and the sample data (users, products, coupons) are created automati
 Changes you make in `secureshop/` are picked up automatically; no rebuild is needed.
 If you change `requirements.txt` or the `Dockerfile`, add `--build`.
 
-**Which version am I running?** `docker compose up` runs whatever is checked out (normally `main`).
-To run the frozen **baseline** (the weak version) at **http://127.0.0.1:5001**, use:
-```powershell
-docker compose -f docker-compose.baseline.yml up --build
-```
-Both can run at the same time (ports 5000 and 5001).
+### The two versions (read this)
+`git clone` downloads **everything**, so both versions are on your computer. You choose which one to run:
+
+| Version | What it is | Where it is in Git | Command | Open |
+|---------|-----------|--------------------|---------|------|
+| **Hardened** (current `main`) | The version the Blue Team improves with every merged fix | branch `main` | `docker compose up --build` | http://127.0.0.1:5000 |
+| **Baseline** (weak) | The original version **with the weaknesses**, frozen forever | tag `baseline-v1` (and branch `baseline`) | `docker compose -f docker-compose.baseline.yml up --build` | http://127.0.0.1:5001 |
+
+- At the very start `main` is identical to the baseline, so it is just as weak. After Blue fixes are merged and you run `git pull`, `main` gets stronger. The baseline never changes.
+- You can run both at the same time (ports 5000 and 5001) and compare them.
+- Stop them separately: `docker compose down` (hardened) and `docker compose -f docker-compose.baseline.yml down` (baseline). Add `-v` to also delete that version's data.
+- The baseline is built from the `baseline-v1` tag on GitHub, so the first build needs an internet connection and does not depend on what you have checked out.
+
+| I want to... | Do this |
+|--------------|---------|
+| Attack the weak version (Red) | Run the **baseline** (port 5001) |
+| Develop a fix (Blue) | Run the **hardened** version (port 5000), edit `secureshop/`, save, refresh the browser |
+| Check that a fix works (Red re-test) | `git pull`, run the **hardened** version, repeat the attack |
+| Compare weak vs fixed | Run both and open 5001 next to 5000 |
+
+**Never edit anything on `baseline`.** All your work starts from `main` on your own branch (see section 4).
 
 ## 3. Test accounts
 | Role  | Username | Password          | Email                |
@@ -78,6 +93,20 @@ Nobody pushes directly to `main`. Every change travels in a **pull request** (PR
  git switch main
  git pull                      <-      everyone gets the new main
 ```
+
+The same cycle as commands (example for a Blue fix; Red uses `red/<yourname>-<finding>` as the branch name):
+```powershell
+git switch main                                   # always start from main
+git pull                                          # get the latest version
+git switch -c fix/coupon-stacking-<yourname>      # your own branch, one topic per branch
+# ... edit files, test in the browser ...
+git add -A
+git commit -m "Fix coupon stacking: allow each code once"
+git push -u origin fix/coupon-stacking-<yourname> # sends YOUR branch to GitHub
+```
+Then open the repository on GitHub, click **Compare & pull request** (base = `main`), describe the change and create it.
+A teammate reviews, the leader merges. Afterwards: `git switch main` and `git pull`.
+If you try `git push origin main` it is rejected on purpose.
 
 Full commands, with examples, are in your team's guide:
 - **Blue Team:** [blue-team/README.md](blue-team/README.md)
