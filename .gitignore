@@ -6,3 +6,5 @@ instance/
 .env
 # Leader-only notes (lists the intentional weaknesses): never push to the shared repo.
 LEADER_NOTES.md
+# Handouts the leader sends directly to the team (they describe the weaknesses).
+handouts/

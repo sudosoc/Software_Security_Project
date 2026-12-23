@@ -12,7 +12,7 @@
   <li class="list-group-item d-flex justify-content-between fw-bold"><span>Total to pay</span><span>{{ money(t.total) }}</span></li>
 </ul>
 <p>You will pay with your store credit (<strong>{{ money(current_user.credit) }}</strong> available).</p>
-<form method="post" action="{{ url_for('shop.checkout') }}">
+<form method="post" action="{{ url_for('shop.checkout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <button class="btn btn-success">Place order</button>
   <a class="btn btn-link" href="{{ url_for('shop.cart') }}">Back to cart</a>
 </form>

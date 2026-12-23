@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Access control{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Access control</h1>
+<p class="text-muted">Server time: {{ now.strftime('%a %H:%M') }} ({{ config.APP_TZ }}). A window such as 22 to 6 runs overnight.</p>
+<form method="post" action="{{ url_for('admin.bulk_access') }}" class="panel mb-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="h6">Apply to all customers</h2>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="form-check form-switch me-2"><input class="form-check-input" type="checkbox" name="window_on" value="1" {{ 'checked' if true }}> <span class="form-check-label small">Limit hours</span></div>
+      <label class="small">From <input class="form-control form-control-sm d-inline-block hour" type="number" name="start_hour" min="0" max="23" value="8"></label>
+      <label class="small">to <input class="form-control form-control-sm d-inline-block hour" type="number" name="end_hour" min="1" max="24" value="22"></label>
+      {% for d in day_names %}<label class="small"><input type="checkbox" name="days" value="{{ loop.index0 }}" {{ 'checked' if loop.index0|string in '0123456' }}> {{ d }}</label>{% endfor %}
+    </div>
+  <button class="btn btn-primary btn-sm mt-2">Apply to all</button>
+</form>
+{% include "admin/_pager.html" %}
+{% for u in users %}
+<div class="panel mb-3">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+    <div><strong>{{ u.username }}</strong> <span class="tag">{{ u.role }}</span>
+      <span class="badge {{ 'bg-danger' if u.id in blocked else 'bg-dark' }}">{{ 'Blocked now' if u.id in blocked else 'Allowed now' }}</span>
+      {% if u.has_totp %}<span class="badge bg-secondary">TOTP</span>{% endif %}{% if u.has_passkey %}<span class="badge bg-secondary">Passkey</span>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('admin.set_access', user_id=u.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if u.id != current_user.id %}<button class="btn btn-sm btn-outline-primary" name="action" value="{{ 'enable' if u.disabled else 'disable' }}">{{ 'Enable account' if u.disabled else 'Disable account' }}</button>{% endif %}
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="unlock">Unlock</button>
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="reset_factors">Reset 2FA</button>
+    </form>
+  </div>
+  {% if u.id != current_user.id %}
+  <form method="post" action="{{ url_for('admin.set_access', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="window">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="form-check form-switch me-2"><input class="form-check-input" type="checkbox" name="window_on" value="1" {{ 'checked' if u.window_on }}> <span class="form-check-label small">Limit hours</span></div>
+      <label class="small">From <input class="form-control form-control-sm d-inline-block hour" type="number" name="start_hour" min="0" max="23" value="{{ u.start_hour }}"></label>
+      <label class="small">to <input class="form-control form-control-sm d-inline-block hour" type="number" name="end_hour" min="1" max="24" value="{{ u.end_hour }}"></label>
+      {% for d in day_names %}<label class="small"><input type="checkbox" name="days" value="{{ loop.index0 }}" {{ 'checked' if loop.index0|string in u.days }}> {{ d }}</label>{% endfor %}
+    </div>
+    <button class="btn btn-primary btn-sm mt-2">Save hours</button>
+  </form>
+  {% else %}<p class="small text-muted mb-0">Your own account cannot be limited.</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

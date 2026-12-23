@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Wishlist{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Your wishlist</h1>
+{% if not products %}<p class="text-muted">Nothing saved yet. <a href="{{ url_for('shop.index') }}">Browse products</a>.</p>{% endif %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+{% for p in products %}
+  <div class="col">
+    <a class="card h-100 product-card text-decoration-none text-reset" href="{{ url_for('shop.product', product_id=p.id) }}">
+      <img class="product-img" src="{{ product_image(p.name) }}" alt="">
+      <div class="card-body">
+        <div class="tag">{{ p.category }}</div>
+        <h2 class="h6 card-title mt-1">{{ p.name }}</h2>
+        <p class="card-text small text-muted">{{ p.description }}</p>
+      </div>
+      <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+        <span class="price">{{ money(p.price) }}</span><span class="btn btn-sm btn-outline-primary">View</span>
+      </div>
+    </a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Security settings{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='passkey.js') }}"></script>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Security settings</h1>
+<div class="row g-4">
+<div class="col-lg-4"><div class="panel h-100">
+  <h2 class="h5">Authenticator app</h2>
+  {% if totp and totp.enabled %}<p>Enabled.</p>
+    <form method="post" action="{{ url_for('factors.totp_disable') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control mb-2" type="password" name="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required><button class="btn btn-outline-primary">Remove</button></form>
+  {% elif totp %}<p class="small">Scan with Google Authenticator, then enter the code.</p>
+    <img src="{{ qr }}" alt="QR code" class="img-fluid mb-2"><p class="small mono text-break">{{ totp.secret }}</p>
+    <form method="post" action="{{ url_for('factors.totp_enable') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control mb-2" name="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Code" required><button class="btn btn-primary">Enable</button></form>
+  {% else %}<p class="small text-muted">A 6-digit code from your phone replaces the emailed code.</p>
+    <form method="post" action="{{ url_for('factors.totp_start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control mb-2" type="password" name="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required><button class="btn btn-primary">Set up</button></form>
+  {% endif %}
+</div></div>
+<div class="col-lg-4"><div class="panel h-100">
+  <h2 class="h5">Passkeys</h2>
+  {% for k in keys %}<form method="post" action="{{ url_for('factors.passkey_delete', key_id=k.id) }}" class="border-bottom pb-2 mb-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="small">Added {{ k.created_at }}</div><input class="form-control mb-2" type="password" name="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required><button class="btn btn-outline-primary btn-sm">Remove</button></form>{% endfor %}
+  {% if passkey_ok %}<p class="small text-muted">Windows Hello, a fingerprint or a security key.</p>
+    <input class="form-control mb-2" type="password" id="passkey-password" placeholder="Current password" aria-label="Current password">
+    <button class="btn btn-primary" id="passkey-add">Add a passkey</button><p class="text-danger small mt-2" id="passkey-error"></p>
+  {% else %}<div class="alert alert-warning small">Passkeys need <strong>http://localhost:5000</strong>, not an IP address.</div>{% endif %}
+</div></div>
+<div class="col-lg-4"><div class="panel h-100">
+  <h2 class="h5">Home location</h2>
+  <p class="small text-muted">A sign-in more than {{ config.HOME_RADIUS_KM }} km away raises a warning.</p>
+  <p>{{ 'Saved.' if home else 'Not set.' }}</p>
+  <form method="post" action="{{ url_for('factors.set_home') }}" id="home-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control mb-2" type="password" name="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required>
+    <input type="hidden" name="lat"><input type="hidden" name="lng">
+    <button type="button" class="btn btn-primary" id="home-save">Use my current location</button>
+    {% if home %}<button class="btn btn-link" name="action" value="clear">Clear</button>{% endif %}
+  </form>
+</div></div>
+</div>
+<h2 class="h5 mt-4">Recent activity</h2>
+<ul class="list-group">{% for e in events %}<li class="list-group-item small">{{ e.at }} · {{ e.kind }} · {{ e.detail }}</li>{% else %}<li class="list-group-item text-muted">Nothing yet.</li>{% endfor %}</ul>
+{% endblock %}

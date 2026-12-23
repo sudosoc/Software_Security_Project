@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Security Arena</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='arena.css') }}">
+</head>
+<body data-last="{{ last }}">
+<div class="sprite" aria-hidden="true">{% include "admin/_arena_icons.html" %}</div>
+<header>
+  <a class="back" href="{{ url_for('admin.dashboard') }}"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Admin</a>
+  <h1>SECURITY ARENA</h1>
+  <div class="score"><span class="red">RED <b id="s-red">0</b></span><span class="blue">BLUE <b id="s-blue">0</b></span></div>
+  <div class="controls">
+    <select id="pick" aria-label="Attack">
+      <option value="">Choose an attack</option>
+      {% for group, items in groups.items() %}<optgroup label="{{ group }}">{% for key, s in items %}<option value="{{ key }}">{{ s.name }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select>
+    <div class="seg" role="group" aria-label="Defence mode">
+      <button id="m-on" class="on">With the fix</button><button id="m-off">Without the fix (simulated)</button>
+    </div>
+    <span class="player">
+      <button id="play" class="primary" disabled><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+      <button id="next" disabled><svg class="ico" aria-hidden="true"><use href="#i-step"/></svg>Next step</button>
+      <button id="replay" disabled><svg class="ico" aria-hidden="true"><use href="#i-restart"/></svg>Restart</button>
+    </span>
+    <label>Speed <input type="range" id="speed" min="1" max="6" value="2"></label>
+    <button id="all"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Run all {{ total }}</button>
+    <button id="live"><svg class="ico" aria-hidden="true"><use href="#i-live"/></svg>Live</button>
+    <button id="present" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-present"/></svg>Presentation</button>
+  </div>
+</header>
+<p class="keys">Right arrow: next step &middot; Space: start or pause &middot; R: restart &middot; Up and Down: change attack &middot; M: with or without the fix &middot; P: presentation &middot; Esc: leave</p>
+<div class="layout">
+  <nav aria-label="Scenarios">
+    {% for group, items in groups.items() %}
+    <h2>{{ group }}</h2>
+    {% for key, s in items %}<button class="scenario" data-key="{{ key }}"><span class="sev {{ s.severity|lower }}"></span>{{ s.name }}<i></i></button>{% endfor %}
+    {% endfor %}
+  </nav>
+  <main>
+    <div class="teams">
+      <section class="team red" id="red-card">
+        <header><div class="avatar"><svg class="ico" aria-hidden="true"><use href="#i-attacker"/></svg></div><div><strong>Red Team</strong><small id="red-state">Waiting</small></div></header>
+        <p class="goal" id="red-goal">Pick a scenario on the left.</p>
+        <ol class="term" id="red-log"></ol>
+      </section>
+      <section class="team blue" id="blue-card">
+        <header><div class="avatar"><svg class="ico" aria-hidden="true"><use href="#i-defender"/></svg></div><div><strong>Blue Team</strong><small id="blue-state">Monitoring</small></div></header>
+        <p class="goal">Watches every request and reports what stopped it.</p>
+        <ol class="term" id="blue-log"></ol>
+      </section>
+    </div>
+    <div class="map-wrap">
+      <div class="map" id="map">
+        <div class="node end" id="n-attacker"><svg class="ico" aria-hidden="true"><use href="#i-attacker"/></svg><b>Attacker</b></div>
+        <div class="node end" id="n-server"><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg><b>Web server</b></div>
+        {% set gate_icons = ['token', 'rate', 'lock', 'users', 'rules', 'code', 'window'] %}{% for name, question in gates %}<div class="node gate" data-q="{{ question }}"><svg class="ico" aria-hidden="true"><use href="#i-{{ gate_icons[loop.index0] }}"/></svg><b>{{ name }}</b><u></u></div>{% endfor %}
+        <div class="node end" id="n-data"><svg class="ico" aria-hidden="true"><use href="#i-data"/></svg><b>Shop data</b></div>
+        <div id="packet" hidden></div>
+        <div id="stamp" hidden></div>
+      </div>
+    </div>
+    <div class="narrator"><span id="counter">Ready</span><p id="say">Choose a scenario. It runs against a temporary copy of the shop, so your data is never touched.</p></div>
+    <div class="debrief" id="debrief" hidden>
+      <article><h3>What is this? <span id="d-sev" class="pill"></span></h3><p class="tags" id="d-tags"></p><p id="d-what"></p></article>
+      <article class="bad"><h3>If it is not fixed</h3><ul id="d-unfixed"></ul></article>
+      <article class="good"><h3>With the fix</h3><ul id="d-fixed"></ul></article>
+      <article class="code"><h3>The code that stops it <span id="d-file"></span></h3><pre id="d-code"></pre></article>
+    </div>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='arena.js') }}"></script>
+</body>
+</html>

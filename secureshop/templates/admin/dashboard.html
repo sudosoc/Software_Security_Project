@@ -10,8 +10,25 @@
   {% endfor %}
 </div>
 <div class="list-group">
+  <a class="list-group-item list-group-item-action" href="{{ url_for('arena.page') }}">Security Arena: attacks and defences, animated</a>
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin.access') }}">Access control: hours, lock, reset 2FA</a>
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin.events') }}">Security log</a>
   <a class="list-group-item list-group-item-action" href="{{ url_for('admin.users') }}">Manage users</a>
   <a class="list-group-item list-group-item-action" href="{{ url_for('admin.products') }}">Manage products</a>
   <a class="list-group-item list-group-item-action" href="{{ url_for('admin.coupons') }}">Manage coupons</a>
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-lg-7"><div class="panel h-100">
+    <h2 class="h6">Latest orders <span class="text-muted">(total revenue {{ money(revenue) }})</span></h2>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="text-end">Total</th></tr></thead>
+      <tbody>{% for o in recent %}<tr><td>{{ o.id }}</td><td>{{ o.username }}</td><td>{{ o.created_at[:10] }}</td><td class="text-end">{{ money(o.total) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">No orders yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="panel h-100">
+    <h2 class="h6">Best sellers</h2>
+    <ol class="mb-0">{% for p in top %}<li>{{ p.name }} <span class="text-muted">({{ p.sold }} sold)</span></li>{% else %}<li class="text-muted">No sales yet.</li>{% endfor %}</ol>
+  </div></div>
 </div>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% block title %}Coupons (admin){% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">Coupons</h1>
-<form method="post" action="{{ url_for('admin.coupons') }}" class="row g-2 mb-4">
+<form method="post" action="{{ url_for('admin.coupons') }}" class="row g-2 mb-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="col-md-5"><input class="form-control" name="code" placeholder="CODE" aria-label="Coupon code" required></div>
   <div class="col-md-4"><input class="form-control" type="number" name="percent" placeholder="Percent" aria-label="Percent" required></div>
   <div class="col-md-3"><button class="btn btn-primary w-100">Create coupon</button></div>
@@ -16,7 +16,7 @@
     <td class="mono">{{ c.code }}</td><td>{{ c.percent }}%</td>
     <td>{{ 'active' if c.active else 'disabled' }}</td>
     <td>
-      <form method="post" action="{{ url_for('admin.toggle_coupon', code=c.code) }}">
+      <form method="post" action="{{ url_for('admin.toggle_coupon', code=c.code) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if c.active else 'Enable' }}</button>
       </form>
     </td>
