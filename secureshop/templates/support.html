@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Support{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Support</h1>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="post" action="{{ url_for('community.support') }}" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2 class="h5">New ticket</h2>
+      <input class="form-control mb-2" name="subject" maxlength="100" placeholder="Subject" aria-label="Subject" required>
+      <textarea class="form-control mb-2" name="body" rows="5" maxlength="2000" placeholder="How can we help?" aria-label="Message" required></textarea>
+      <button class="btn btn-primary">Send</button>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <h2 class="h5">{{ 'All tickets' if current_user.role == 'admin' else 'Your tickets' }}</h2>
+    <div class="list-group">
+    {% for t in tickets %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('community.ticket', ticket_id=t.id) }}">
+        <span>#{{ t.id }} {{ t.subject }} <span class="small text-muted">· {{ t.username }}</span></span><span class="tag">{{ t.status }}</span></a>
+    {% else %}<div class="list-group-item text-muted">No tickets.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

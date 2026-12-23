@@ -1,5 +1,7 @@
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS coupon_redemptions;
+DROP TABLE IF EXISTS login_failures;
 DROP TABLE IF EXISTS mfa_codes;
 DROP TABLE IF EXISTS confirmations;
 DROP TABLE IF EXISTS emails;
@@ -21,7 +23,8 @@ CREATE TABLE users (
     credit        INTEGER NOT NULL DEFAULT 10000,
     confirmed     INTEGER NOT NULL DEFAULT 0,
     full_name     TEXT NOT NULL DEFAULT '',
-    address       TEXT NOT NULL DEFAULT ''
+    address       TEXT NOT NULL DEFAULT '',
+    session_version INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE products (
@@ -36,7 +39,8 @@ CREATE TABLE products (
 CREATE TABLE coupons (
     code    TEXT PRIMARY KEY,
     percent INTEGER NOT NULL,
-    active  INTEGER NOT NULL DEFAULT 1
+    active  INTEGER NOT NULL DEFAULT 1,
+    owner_email TEXT  -- NULL: public coupon
 );
 
 CREATE TABLE cart_items (
@@ -84,6 +88,19 @@ CREATE TABLE confirmations (
 );
 
 CREATE TABLE mfa_codes (
-    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    code    TEXT NOT NULL
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code       TEXT NOT NULL,
+    expires_at REAL NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE coupon_redemptions (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code    TEXT NOT NULL,
+    PRIMARY KEY (user_id, code)
+);
+
+CREATE TABLE login_failures (
+    key TEXT NOT NULL,
+    at  REAL NOT NULL
 );

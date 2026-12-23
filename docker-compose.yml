@@ -5,13 +5,19 @@ services:
     ports:
       # Bound to localhost only: the baseline is deliberately weak, do not expose it.
       - "127.0.0.1:5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-}
     volumes:
       # Your code edits show up in the running container (auto-reload).
-      - ./secureshop:/app/secureshop
-      - ./run.py:/app/run.py
+      - ./secureshop:/app/secureshop:ro
+      - ./run.py:/app/run.py:ro
       # Database + seed data persist between restarts.
       - shop-data:/app/instance
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]  # only for the start-up step in the Dockerfile
 
 volumes:
   shop-data:

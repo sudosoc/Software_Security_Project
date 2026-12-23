@@ -1,4 +1,5 @@
 import os
+import time
 import sqlite3
 
 from flask import current_app, g
@@ -20,8 +21,8 @@ SEED_PRODUCTS = [
     ("Coffee mug", "Holds 350 ml of debugging fuel.", "home", 1299),
 ]
 
-# NEWCUST5 is shown on the site; SIGNUP30 is emailed by the newsletter.
-SEED_COUPONS = [("NEWCUST5", 5), ("SIGNUP30", 30)]
+# NEWCUST5 is shown on the site; the newsletter creates one code per address.
+SEED_COUPONS = [("NEWCUST5", 5)]
 
 
 def get_db():
@@ -54,9 +55,60 @@ def init_db():
     db.commit()
 
 
+def migrate_db():
+    """Upgrade a database created by the previous version, keeping its data."""
+    db = get_db()
+    cols = [r["name"] for r in db.execute("PRAGMA table_info(coupons)")]
+    if "owner_email" not in cols:
+        db.executescript("""
+            ALTER TABLE coupons ADD COLUMN owner_email TEXT;
+            UPDATE coupons SET active = 0 WHERE code = 'SIGNUP30';
+            DELETE FROM cart_coupons;
+            DELETE FROM cart_items;
+            DROP TABLE mfa_codes;
+            CREATE TABLE mfa_codes (
+                user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                code TEXT NOT NULL, expires_at REAL NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS coupon_redemptions (
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                code TEXT NOT NULL, PRIMARY KEY (user_id, code));
+            CREATE TABLE IF NOT EXISTS login_failures (key TEXT NOT NULL, at REAL NOT NULL);
+        """)
+        db.commit()
+
+
+def add_extra_tables():
+    with current_app.open_resource("extras.sql") as f:
+        get_db().executescript(f.read().decode("utf-8"))
+
+
+def add_session_version():
+    db = get_db()
+    if "session_version" not in [r["name"] for r in db.execute("PRAGMA table_info(users)")]:
+        db.execute("ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0")
+        db.commit()
+
+
+def add_confirmation_expiry():
+    db = get_db()
+    if "expires_at" not in [r["name"] for r in db.execute("PRAGMA table_info(confirmations)")]:
+        db.execute("ALTER TABLE confirmations ADD COLUMN expires_at REAL NOT NULL DEFAULT 0")
+        db.execute("UPDATE confirmations SET expires_at = ?", (time.time() + 86400,))
+        db.commit()
+
+
 def ensure_db(app):
     path = app.config["DATABASE"]
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    if not os.path.exists(path):
-        with app.app_context():
+    with app.app_context():
+        if not os.path.exists(path):
             init_db()
+        else:
+            migrate_db()
+        add_extra_tables()
+        add_session_version()
+        add_confirmation_expiry()
+        if app.config["DEMO_DATA"]:
+            from .demo_data import seed_demo
+            seed_demo(get_db())

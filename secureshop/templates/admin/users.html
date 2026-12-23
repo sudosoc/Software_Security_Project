@@ -2,6 +2,7 @@
 {% block title %}Users{% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">Users</h1>
+{% include "admin/_pager.html" %}
 <div class="table-responsive">
 <table class="table align-middle">
   <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Credit</th><th>Confirmed</th><th></th></tr></thead>
@@ -12,7 +13,7 @@
     <td class="text-break" style="max-width:260px">{{ u.email }}</td>
     <td>
       {% if u.id != current_user.id %}
-      <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="d-flex gap-1">
+      <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <select name="role" class="form-select form-select-sm" aria-label="Role for {{ u.username }}">
           <option value="user" {{ 'selected' if u.role == 'user' }}>user</option>
           <option value="admin" {{ 'selected' if u.role == 'admin' }}>admin</option>
@@ -24,7 +25,7 @@
     <td>{{ money(u.credit) }}</td><td>{{ 'yes' if u.confirmed else 'no' }}</td>
     <td>
       {% if u.id != current_user.id %}
-      <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}">
+      <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm btn-outline-danger">Delete</button>
       </form>
       {% endif %}

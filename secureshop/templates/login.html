@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='login.js') }}"></script>{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-5">
+<div class="auth-box panel"><div>
 <h1 class="h3 mb-3">Log in</h1>
-<form method="post" action="{{ url_for('auth.login') }}">
+<form method="post" action="{{ url_for('auth.login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="lat"><input type="hidden" name="lng"><input type="hidden" name="gap"><input type="hidden" name="dwell">
   <div class="mb-3">
     <label class="form-label" for="username">Username</label>
     <input class="form-control" id="username" name="username" required autocomplete="username">

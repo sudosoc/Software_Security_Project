@@ -1,18 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Products{% endblock %}
+{% block title %}Shop{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Products</h1>
+{% if not q and not category %}
+<section class="hero mb-3">
+  <h1 class="display-5">Gear up. Stay secure.</h1>
+  <p>Everyday kit for developers and security students: apparel, hardware and desk essentials.</p>
+  <a class="btn btn-primary" href="#catalogue">Shop now</a>
+</section>
+<div class="perks row text-center small py-3 mb-4 g-2">
+  <div class="col-md-4"><strong>Two-step sign in</strong> on every account</div>
+  <div class="col-md-4"><strong>Store credit</strong> checkout</div>
+  <div class="col-md-4"><strong>Support tickets</strong> from your account</div>
+</div>
+{% endif %}
+<h2 class="h4 mb-3" id="catalogue">Products</h2>
 <form class="row g-2 mb-4" method="get" action="{{ url_for('shop.index') }}">
   <div class="col-12 col-md"><input class="form-control" type="search" name="q" value="{{ q }}"
        placeholder="Search products" aria-label="Search products"></div>
   <div class="col-6 col-md-auto">
     <select class="form-select" name="category" aria-label="Category">
       <option value="">All categories</option>
-      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c|capitalize }}</option>{% endfor %}
+      {% for c in categories %}<option value="{{ c.category }}" {{ 'selected' if c.category == category }}>{{ c.category|capitalize }} ({{ c.n }})</option>{% endfor %}
     </select>
   </div>
   <div class="col-6 col-md-auto">
     <select class="form-select" name="sort" aria-label="Sort">
+      <option value="featured" {{ 'selected' if sort == 'featured' }}>Featured</option>
+      <option value="rating" {{ 'selected' if sort == 'rating' }}>Top rated</option>
       <option value="name" {{ 'selected' if sort == 'name' }}>Name</option>
       <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Price: low to high</option>
       <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Price: high to low</option>
@@ -20,23 +34,33 @@
   </div>
   <div class="col-12 col-md-auto"><button class="btn btn-outline-primary w-100">Filter</button></div>
 </form>
-
+{% if products %}<p class="small text-muted">{{ total }} product{{ 's' if total != 1 }}</p>{% endif %}
 {% if not products %}<p class="text-muted">No products matched your search.</p>{% endif %}
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-  {% for p in products %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+{% for p in products %}
   <div class="col">
-    <div class="card h-100 product-card">
+    <a class="card h-100 product-card text-decoration-none text-reset" href="{{ url_for('shop.product', product_id=p.id) }}">
+      <img class="product-img" src="{{ product_image(p.name) }}" alt="">
       <div class="card-body">
-        <h2 class="h5 card-title">{{ p.name }}</h2>
-        <p class="card-text text-muted">{{ p.description }}</p>
-        <span class="badge text-bg-light border">{{ p.category }}</span>
+        <div class="tag">{{ p.category }}</div>
+        <h2 class="h6 card-title mt-1">{{ p.name }}</h2>
+        <p class="card-text small text-muted">{{ p.description }}</p>
+        {% if p.votes %}<div class="small text-muted">Rated {{ '%.1f'|format(p.rating) }} / 5 ({{ p.votes }})</div>{% endif %}
       </div>
-      <div class="card-footer d-flex justify-content-between align-items-center">
-        <span class="price">{{ money(p.price) }}</span>
-        <a class="btn btn-sm btn-primary" href="{{ url_for('shop.product', product_id=p.id) }}">View</a>
+      <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+        <span class="price">{{ money(p.price) }}</span><span class="btn btn-sm btn-outline-primary">View</span>
       </div>
-    </div>
+    </a>
   </div>
-  {% endfor %}
+{% endfor %}
 </div>
+{% if pages > 1 %}
+<nav class="mt-4" aria-label="Pages">
+  <ul class="pagination justify-content-center flex-wrap">
+  {% for n in range(1, pages + 1) %}
+    <li class="page-item {{ 'active' if n == page }}"><a class="page-link" href="{{ url_for('shop.index', q=q or None, category=category or None, sort=sort, page=n) }}#catalogue">{{ n }}</a></li>
+  {% endfor %}
+  </ul>
+</nav>
+{% endif %}
 {% endblock %}

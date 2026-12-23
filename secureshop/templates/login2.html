@@ -1,15 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Verification{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='passkey.js') }}"></script>{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-5">
+<div class="auth-box panel">
 <h1 class="h3 mb-3">Two-step verification</h1>
-<p>We sent a security code to your email. Read it in your <a href="{{ url_for('auth.outbox') }}" target="_blank" rel="noopener">mailbox</a>.</p>
-<form method="post" action="{{ url_for('auth.login2') }}">
-  <div class="mb-3">
-    <label class="form-label" for="mfa-code">Security code</label>
-    <input class="form-control mono" id="mfa-code" name="mfa-code" inputmode="numeric" required autocomplete="one-time-code">
-  </div>
+{% if factors.passkey %}
+  {% if passkey_ok %}<button class="btn btn-primary w-100 mb-3" id="passkey-login">Use my passkey</button>
+  {% else %}<div class="alert alert-warning">Passkeys work only on <strong>http://localhost:5000</strong>. Open the shop there.</div>{% endif %}
+  <p class="text-danger small" id="passkey-error"></p>
+{% endif %}
+{% if factors.totp %}
+<form method="post" action="{{ url_for('factors.login_totp') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="code">Code from your authenticator app</label>
+  <input class="form-control mono mb-3" id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
   <button class="btn btn-primary w-100">Verify</button>
 </form>
-</div></div>
+{% elif not factors.passkey %}
+<p>We sent a security code to your email. Read it in your <a href="{{ url_for('auth.outbox') }}" target="_blank" rel="noopener">mailbox</a>.</p>
+<form method="post" action="{{ url_for('auth.login2') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="mfa-code">Security code</label>
+  <input class="form-control mono mb-3" id="mfa-code" name="mfa-code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code">
+  <button class="btn btn-primary w-100">Verify</button>
+</form>
+{% endif %}
+</div>
 {% endblock %}

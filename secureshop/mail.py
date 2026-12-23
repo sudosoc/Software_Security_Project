@@ -8,3 +8,8 @@ def send_email(to_addr, subject, body):
     db.execute("INSERT INTO emails (to_addr, subject, body) VALUES (?, ?, ?)",
                (to_addr, subject, body))
     db.commit()
+
+
+def notify_security(user, what):
+    send_email(user["email"], "SecureShop security notice",
+               f"{what} If this was not you, contact support.")
